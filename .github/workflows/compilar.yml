@@ -1,0 +1,33 @@
+name: Compilar BTO pelo zip
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Compile Minecraft mod
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Extrair o zip mais novo
+        run: |
+          ZIP=$(ls Beyond-the-Overworld-V*-forge.zip | sort -V | tail -n 1)
+          echo "Usando $ZIP"
+          unzip -q "$ZIP" -d projeto
+
+      - name: Build mod
+        working-directory: projeto
+        run: bash ./gradlew --no-daemon clean build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mod-compilado
+          path: projeto/build/libs/*.jar
+          if-no-files-found: error
